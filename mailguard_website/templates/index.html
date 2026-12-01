@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailGuard – Email threat screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1e2e; --paper:#f2f4f7; --surface:#ffffff; --line:#d3dae3; --muted:#55657a;
+  --brand:#16406b; --brand-d:#0f2f50; --ok:#1f7a4d; --ok-bg:#e6f3ec; --bad:#b42318; --bad-bg:#fbe9e7;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);letter-spacing:.2px}
+.brand svg{width:26px;height:26px}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa6b5}
+.status.ready .dot{background:var(--ok)} .status.down .dot{background:var(--bad)}
+.hero{padding:44px 0 28px}
+h1{font:600 40px/1.15 var(--serif);margin:0 0 12px;max-width:20ch}
+.hero p{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:40px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px}
+.panel h2{font:600 22px var(--serif);margin:0 0 4px}
+.sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+.opt{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #b8c2cf;border-radius:4px;padding:10px 12px}
+textarea{min-height:210px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc0e6;outline-offset:1px;border-color:var(--brand)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{font:500 15px var(--sans);border-radius:4px;padding:11px 22px;cursor:pointer;border:1px solid var(--brand);background:var(--brand);color:#fff}
+.btn:hover{background:var(--brand-d)} .btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--brand)} .btn.ghost:hover{background:#e8eef5}
+.link{background:none;border:0;padding:4px 2px;font:14px var(--sans);color:var(--brand);text-decoration:underline;cursor:pointer}
+.samples{margin-left:auto;display:flex;gap:12px}
+.empty{color:var(--muted);padding:36px 8px;text-align:center}
+.empty svg{width:42px;height:42px;opacity:.5;margin-bottom:8px}
+.verdict{border-left:6px solid;border-radius:4px;padding:16px 18px;margin-bottom:20px}
+.verdict.legit{border-color:var(--ok);background:var(--ok-bg)} .verdict.susp{border-color:var(--bad);background:var(--bad-bg)}
+.verdict h3{margin:0 0 4px;font:600 24px var(--serif)}
+.verdict p{margin:0;font-size:14px}
+.meter{margin:14px 0 0}
+.meter .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;font-weight:500}
+.track{height:8px;background:rgba(15,30,46,.12);border-radius:4px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:4px;transition:width .5s ease}
+.legit .fill{background:var(--ok)} .susp .fill{background:var(--bad)}
+h4{font:600 17px var(--serif);margin:22px 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols h5{margin:0 0 8px;font-size:14px;font-weight:600}
+.term{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.term span.t{overflow-wrap:anywhere}
+.term i{display:block;height:6px;border-radius:3px}
+.none{font-size:13px;color:var(--muted)}
+.review{border:1px solid var(--line);border-radius:4px;background:#fafbfc;padding:14px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+mark{padding:0 2px;border-radius:2px;color:inherit}
+mark.s{background:#f6c9c4} mark.l{background:#cfe8da}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.error{border-left:6px solid var(--bad);background:var(--bad-bg);padding:14px 16px;border-radius:4px;font-size:14px}
+.error b{display:block;margin-bottom:2px}
+.note{font-size:13px;color:var(--muted);margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.about{padding:8px 0 56px}
+.about .panel{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:15px}
+dt{color:var(--muted)} dd{margin:0;font-weight:500}
+.about p{margin:0 0 10px;font-size:15px}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:18px 0;font-size:13px;color:var(--muted)}
+@media(max-width:900px){.grid,.about .panel{grid-template-columns:1fr}h1{font-size:32px}.samples{margin-left:0;width:100%}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}.wrap{padding:0 16px}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#16406b" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.1 8.3 7.5 10 4.4-1.7 7.5-5.4 7.5-10v-6L12 2.5Z"/><path d="m8.2 11.2 3.8 2.9 3.8-2.9M8.2 11.2V9h7.6v2.2" stroke-linecap="round"/></svg>
+      MailGuard
+    </div>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Checking model…</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Check an email before you trust it</h1>
+    <p>Paste the subject and body of a message. MailGuard compares it with patterns learned from more than 125,000 legitimate, spam and phishing emails and shows which words influenced the result.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="formTitle">
+      <h2 id="formTitle">Email details</h2>
+      <p class="sub">The text is analyzed on this computer and is not stored.</p>
+      <form id="form" novalidate>
+        <label for="subject">Subject</label>
+        <input id="subject" autocomplete="off" placeholder="Subject line of the email">
+        <label for="sender">Sender <span class="opt">(optional)</span></label>
+        <input id="sender" autocomplete="off" placeholder="name@example.com">
+        <label for="body">Email body</label>
+        <textarea id="body" placeholder="Paste the full message text here"></textarea>
+        <div class="actions">
+          <button class="btn" id="go" type="submit">Analyze email</button>
+          <button class="btn ghost" id="clear" type="button">Clear</button>
+          <div class="samples">
+            <button class="link" type="button" data-sample="legit">Load a normal email</button>
+            <button class="link" type="button" data-sample="susp">Load a phishing example</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="resTitle" aria-live="polite">
+      <h2 id="resTitle">Analysis report</h2>
+      <p class="sub">The result appears here after you analyze an email.</p>
+      <div id="result">
+        <div class="empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+          <div>No email analyzed yet.<br>Enter details on the left, or load an example.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="about" aria-labelledby="aboutTitle">
+    <div class="panel">
+      <div>
+        <h2 id="aboutTitle">About the model</h2>
+        <p class="sub">Built in the MailGuard notebook.</p>
+        <dl>
+          <dt>Algorithm</dt><dd>Linear SVM</dd>
+          <dt>Text features</dt><dd>TF-IDF, up to 50,000 words and word pairs</dd>
+          <dt>Training data</dt><dd>125,408 cleaned emails</dd>
+          <dt>Sources</dt><dd>Enron, SpamAssassin, Ling, Nazario, Nigerian Fraud, phishing corpus</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>How to read the result</h2>
+        <p class="sub">What the score means and where it falls short.</p>
+        <p>The confidence score shows how far the email sits from the model’s decision boundary. It is a guide, not a calibrated probability.</p>
+        <p>Newsletters, job alerts and other promotional mail can be flagged even when they are genuine. Use the result as a second opinion, and verify links and senders yourself.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">MailGuard screens text only. It does not open links or attachments.</div></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SAMPLES = {
+  legit: {subject:"Rescheduling Thursday's project review", sender:"priya.menon@northfield-labs.example",
+    body:"Hi team,\n\nThursday's project review has moved to 3:30 PM in Conference Room B. Please add your slide updates to the shared folder by Wednesday evening.\n\nLet me know if the new time clashes with anything.\n\nRegards,\nPriya"},
+  susp: {subject:"Urgent: verify your account to avoid suspension", sender:"security@secure-bank-alerts.example",
+    body:"Dear customer,\n\nWe detected unusual activity on your account. Your access will be suspended within 24 hours unless you confirm your password and card details immediately.\n\nClick the link below to verify now:\nhttp://secure-login-verify.example/confirm\n\nFailure to respond will result in permanent closure of your account."}
+};
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function checkHealth(){
+  const box = $('status'), txt = $('statusText');
+  try{
+    const r = await (await fetch('/api/health')).json();
+    box.className = 'status ' + (r.ready ? 'ready' : 'down');
+    txt.textContent = r.ready ? 'Model ready' : 'Model not loaded';
+  }catch(e){ box.className = 'status down'; txt.textContent = 'Server unreachable'; }
+}
+
+function termList(items, color){
+  if(!items.length) return '<div class="none">No strong terms found.</div>';
+  const max = Math.max(...items.map(i => i.weight)) || 1;
+  return items.map(i => `<div class="term"><span class="t">${esc(i.term)}</span><span><i style="width:${Math.max(8, i.weight/max*100)}%;background:${color}"></i></span></div>`).join('');
+}
+
+function highlight(text, sus, leg){
+  const cls = {};
+  leg.forEach(i => i.term.split(' ').forEach(w => cls[w.toLowerCase()] = 'l'));
+  sus.forEach(i => i.term.split(' ').forEach(w => cls[w.toLowerCase()] = 's'));
+  const words = Object.keys(cls).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const safe = esc(text);
+  if(!words.length) return safe;
+  const re = new RegExp('\\b(' + words.join('|') + ')\\b', 'gi');
+  return safe.replace(re, (m) => `<mark class="${cls[m.toLowerCase()] || 'l'}">${m}</mark>`);
+}
+
+function showError(msg){
+  $('result').innerHTML = `<div class="error"><b>Could not analyze this email</b>${esc(msg)}</div>`;
+}
+
+function showResult(r, shown){
+  const susp = r.label === 'suspicious';
+  const pct = Math.round(r.confidence * 1000) / 10;
+  $('result').innerHTML = `
+    <div class="verdict ${susp ? 'susp' : 'legit'}">
+      <h3>${susp ? 'Likely suspicious' : 'Likely legitimate'}</h3>
+      <p>${susp ? 'This email resembles spam or phishing messages. Do not click links or share details until you verify the sender.' : 'This email does not resemble the spam or phishing messages the model learned from.'}</p>
+      <div class="meter">
+        <div class="row"><span>Confidence</span><span>${pct}%</span></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+      </div>
+    </div>
+    <h4>What influenced the result</h4>
+    <div class="cols">
+      <div><h5>Pointing to suspicious</h5>${termList(r.suspicious_terms, '#b42318')}</div>
+      <div><h5>Pointing to legitimate</h5>${termList(r.legitimate_terms, '#1f7a4d')}</div>
+    </div>
+    <h4>Reviewed text</h4>
+    <div class="review">${highlight(shown, r.suspicious_terms, r.legitimate_terms)}</div>
+    <div class="legend"><span><b style="background:#f6c9c4"></b>Suspicious signal</span><span><b style="background:#cfe8da"></b>Legitimate signal</span></div>
+    <p class="note">This is an automated prediction, not a guarantee that an email is safe or unsafe.</p>`;
+  requestAnimationFrame(() => { $('fill').style.width = pct + '%'; });
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const subject = $('subject').value.trim(), body = $('body').value.trim(), sender = $('sender').value.trim();
+  if(!subject && !body){ showError('Enter a subject or an email body to analyze.'); return; }
+  const btn = $('go'); btn.disabled = true; btn.textContent = 'Analyzing…';
+  try{
+    const res = await fetch('/api/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({subject, body, sender})});
+    const data = await res.json();
+    if(!res.ok) showError(data.error || 'Something went wrong. Try again.');
+    else showResult(data, [subject, body].filter(Boolean).join('\n\n'));
+  }catch(err){ showError('The server did not respond. Check that app.py is still running.'); }
+  btn.disabled = false; btn.textContent = 'Analyze email';
+});
+
+$('clear').addEventListener('click', () => {
+  ['subject','sender','body'].forEach(id => $(id).value = '');
+  $('result').innerHTML = '<div class="empty">No email analyzed yet.<br>Enter details on the left, or load an example.</div>';
+});
+
+document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => {
+  const s = SAMPLES[b.dataset.sample];
+  $('subject').value = s.subject; $('sender').value = s.sender; $('body').value = s.body;
+}));
+
+checkHealth();
+</script>
+</body>
+</html>
